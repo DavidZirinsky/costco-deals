@@ -9,6 +9,9 @@ services:
         REQUIREMENTS_FILE: dev-requirements.txt
     env_file:
     - .env
+    environment:
+      # Adds --reload to the Dockerfile CMD; leave unset in production.
+      UVICORN_RELOAD: "1"
     ports:
       - "8080:8080"
     volumes:
