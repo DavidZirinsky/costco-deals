@@ -11,6 +11,11 @@
   }
 }
 
+/* Collapse ad slots AdSense couldn't fill instead of leaving an empty box */
+.ad-container:has(ins.adsbygoogle[data-ad-status="unfilled"]) {
+  display: none;
+}
+
 @layer utilities {
   .scrollbar-hide {
     /* IE and Edge */

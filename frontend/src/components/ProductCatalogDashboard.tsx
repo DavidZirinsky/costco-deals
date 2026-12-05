@@ -1,8 +1,17 @@
 import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import { transformProductData, transformSearchProductData } from '../utils/productUtils';
 import { ChevronUp, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
+import AdSlot from './AdSlot';
 
 const PAGE_SIZE = 20;
+
+// Grid view shows an ad tile before product #AD_FIRST_INDEX (0-based), then one
+// every AD_EVERY products, so each infinite-scroll page gets one ad.
+const AD_FIRST_INDEX = 3;
+const AD_EVERY = PAGE_SIZE;
+const AD_SLOT_TILE = import.meta.env.VITE_ADSENSE_SLOT_TILE;
+const showAdBefore = (index: number) =>
+  index >= AD_FIRST_INDEX && (index - AD_FIRST_INDEX) % AD_EVERY === 0;
 
 interface Product {
   id: string;
@@ -242,7 +251,16 @@ export default function ProductCatalogDashboard({
             <div className="p-12 text-center text-gray-500">No items found matching your criteria.</div>
           ) : viewMode === 'grid' ? (
             <div className="p-6 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-              {paginatedData.map((item) => (
+              {/* flatMap with index-based ad keys keeps ad tiles mounted when products re-sort */}
+              {paginatedData.flatMap((item, index) => [
+                showAdBefore(index) && (
+                  <AdSlot
+                    key={`ad-${index}`}
+                    slot={AD_SLOT_TILE}
+                    format="rectangle"
+                    className="border border-gray-200 rounded-lg bg-white p-3"
+                  />
+                ),
                 <div key={item.id} className="border border-gray-200 rounded-lg overflow-hidden hover:shadow-md transition-shadow bg-white flex flex-col group">
                   <a {...(mode === 'deals' ? { href: item.uri, target: "_blank", rel: "noreferrer" } : {})} className={`block h-64 bg-gray-100 relative p-4 flex items-center justify-center overflow-hidden transition-opacity ${mode === 'deals' ? 'group-hover:opacity-90' : ''}`}>
                     {item.image ? (
@@ -279,8 +297,8 @@ export default function ProductCatalogDashboard({
                       </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                </div>,
+              ])}
             </div>
           ) : (
             <div className="overflow-x-auto">

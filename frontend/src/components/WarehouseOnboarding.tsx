@@ -1,6 +1,7 @@
 import React, { useState, FormEvent } from 'react';
 import { Search, MapPin, Clock, Navigation, Mail } from 'lucide-react';
 import FloatingFeedbackButton from './FloatingFeedbackButton';
+import AdSlot from './AdSlot';
 
 interface Warehouse {
   salesLocationId: string;
@@ -169,6 +170,12 @@ export default function WarehouseOnboarding({ onComplete }: WarehouseOnboardingP
           </div>
         )}
       </div>
+
+      <AdSlot
+        slot={import.meta.env.VITE_ADSENSE_SLOT_WAREHOUSE}
+        fullWidthResponsive
+        className="w-full max-w-3xl mt-8"
+      />
     </div>
   );
 }
