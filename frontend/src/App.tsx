@@ -204,7 +204,7 @@ function App() {
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-3 md:gap-0">
             {/* Title - Top Left */}
             <div className="flex flex-col gap-0.5 sm:gap-1">
-              <h1 className="text-lg sm:text-xl font-bold text-costco-blue tracking-tight leading-tight">Dave&apos;s Dank Costco Discoveries</h1>
+              <h1 className="text-lg sm:text-xl font-bold text-costco-blue tracking-tight leading-tight">Dave&apos;s Costco Discoveries</h1>
               <div className="flex items-center text-xs sm:text-sm text-gray-500 font-medium mt-0.5">
                 📍 You&apos;re Shopping: {warehouse.name?.[0]?.value || 'Costco Warehouse'} 
                 <button 

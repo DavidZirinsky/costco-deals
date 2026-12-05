@@ -65,7 +65,7 @@ export default function WarehouseOnboarding({ onComplete }: WarehouseOnboardingP
       
       {/* Site Title */}
       <div className="absolute top-6 left-6">
-        <h1 className="text-xl font-bold text-costco-blue tracking-tight whitespace-nowrap">Dave&apos;s Dank Costco Discoveries</h1>
+        <h1 className="text-xl font-bold text-costco-blue tracking-tight whitespace-nowrap">Dave&apos;s Costco Discoveries</h1>
       </div>
 
       {/* Feedback Link */}
