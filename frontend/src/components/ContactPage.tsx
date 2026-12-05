@@ -23,7 +23,7 @@ export default function ContactPage({ onBack, warehouseName }: ContactPageProps)
               <span>Back to Deals</span>
             </button>
             <h1 className="text-lg sm:text-xl font-bold text-costco-blue tracking-tight leading-tight">
-              Dave&apos;s Dank Costco Discoveries
+              Dave&apos;s Costco Discoveries
             </h1>
           </div>
           {warehouseName && (
@@ -73,7 +73,7 @@ export default function ContactPage({ onBack, warehouseName }: ContactPageProps)
 
       {/* Footer */}
       <footer className="py-6 border-t border-gray-200 bg-white text-center text-xs text-gray-500">
-        Dave&apos;s Dank Costco Discoveries &bull; Deals &amp; Live Inventory
+        Dave&apos;s Costco Discoveries &bull; Deals &amp; Live Inventory
       </footer>
     </div>
   );
