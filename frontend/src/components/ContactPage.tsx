@@ -70,11 +70,6 @@ export default function ContactPage({ onBack, warehouseName }: ContactPageProps)
           </section>
         </div>
       </main>
-
-      {/* Footer */}
-      <footer className="py-6 border-t border-gray-200 bg-white text-center text-xs text-gray-500">
-        Dave&apos;s Costco Discoveries &bull; Deals &amp; Live Inventory
-      </footer>
     </div>
   );
 }

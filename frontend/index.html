@@ -24,22 +24,21 @@
     <meta name="description" content="Discover the best deals, clearance items, and rare finds at Costco. Updated regularly for savvy shoppers." />
     <meta name="keywords" content="Costco, deals, clearance, savings, warehouse, finds, Dave's Costco Discoveries" />
     <meta name="author" content="David Zirinsky" />
-    <!-- Replace this with your actual domain when deploying -->
-    <link rel="canonical" href="https:/97cost.co/" />
+    <link rel="canonical" href="https://www.97cost.co/" />
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https:/97cost.co/" />
+    <meta property="og:url" content="https://www.97cost.co/" />
     <meta property="og:title" content="Dave's Costco Discoveries" />
     <meta property="og:description" content="Discover the best deals, clearance items, and rare finds at Costco. Updated regularly for savvy shoppers." />
-    <meta property="og:image" content="https:/97cost.co/favicon-32x32.png" />
+    <meta property="og:image" content="https://www.97cost.co/logo.png" />
 
     <!-- Twitter -->
     <meta property="twitter:card" content="summary_large_image" />
-    <meta property="twitter:url" content="https:/97cost.co/" />
+    <meta property="twitter:url" content="https://www.97cost.co/" />
     <meta property="twitter:title" content="Dave's Costco Discoveries" />
     <meta property="twitter:description" content="Discover the best deals, clearance items, and rare finds at Costco. Updated regularly for savvy shoppers." />
-    <meta property="twitter:image" content="https:/97cost.co/favicon-32x32.png" />
+    <meta property="twitter:image" content="https://www.97cost.co/logo.png" />
 
     <!-- JSON-LD Structured Data -->
     <script type="application/ld+json">
@@ -47,18 +46,25 @@
       "@context": "https://schema.org",
       "@type": "WebSite",
       "name": "Dave's Costco Discoveries",
-      "url": "https:/97cost.co/",
-      "description": "Discover the best deals, clearance items, and rare finds at Costco.",
-      "potentialAction": {
-        "@type": "SearchAction",
-        "target": "https:/97cost.co/?q={search_term_string}",
-        "query-input": "required name=search_term_string"
-      }
+      "url": "https://www.97cost.co/",
+      "description": "Discover the best deals, clearance items, and rare finds at Costco."
     }
     </script>
   </head>
   <body>
     <div id="root"></div>
+    <!-- Plain HTML (outside React) so crawlers see site text and links without running JS -->
+    <footer class="border-t border-gray-200 bg-white">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 text-sm text-gray-500 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <p>97cost.co helps Costco members find clearance deals and check warehouse stock before they shop. Not affiliated with Costco Wholesale Corporation.</p>
+        <nav class="flex flex-wrap gap-x-4 gap-y-1 font-medium sm:shrink-0">
+          <a href="/costco-price-codes/" class="hover:text-costco-blue">Price tag guide</a>
+          <a href="/about/" class="hover:text-costco-blue">About</a>
+          <a href="/privacy/" class="hover:text-costco-blue">Privacy</a>
+          <a href="/#/contact" class="hover:text-costco-blue">Contact</a>
+        </nav>
+      </div>
+    </footer>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

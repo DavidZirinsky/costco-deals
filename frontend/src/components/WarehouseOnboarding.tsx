@@ -1,7 +1,6 @@
 import React, { useState, FormEvent } from 'react';
-import { Search, MapPin, Clock, Navigation, Mail } from 'lucide-react';
+import { Search, MapPin, Clock, Navigation, Mail, Tag, PackageCheck, BookOpen } from 'lucide-react';
 import FloatingFeedbackButton from './FloatingFeedbackButton';
-import AdSlot from './AdSlot';
 
 interface Warehouse {
   salesLocationId: string;
@@ -171,11 +170,33 @@ export default function WarehouseOnboarding({ onComplete }: WarehouseOnboardingP
         )}
       </div>
 
-      <AdSlot
-        slot={import.meta.env.VITE_ADSENSE_SLOT_WAREHOUSE}
-        fullWidthResponsive
-        className="w-full max-w-3xl mt-8"
-      />
+      {/* What the site does: gives first-time visitors (and crawlers) real content before picking a warehouse */}
+      <section className="w-full max-w-3xl mt-10 grid grid-cols-1 md:grid-cols-3 gap-4 text-left">
+        <div className="bg-white/80 rounded-2xl border border-white/60 shadow-sm p-5">
+          <Tag className="w-6 h-6 text-costco-red mb-3" />
+          <h2 className="font-bold text-gray-900 mb-1">Spot clearance fast</h2>
+          <p className="text-sm text-gray-600 leading-relaxed">
+            At Costco, a price ending in .97 usually means clearance. Pick your warehouse to see its current deals before you go.
+          </p>
+        </div>
+        <div className="bg-white/80 rounded-2xl border border-white/60 shadow-sm p-5">
+          <PackageCheck className="w-6 h-6 text-costco-blue mb-3" />
+          <h2 className="font-bold text-gray-900 mb-1">Check stock before you drive</h2>
+          <p className="text-sm text-gray-600 leading-relaxed">
+            Search your warehouse&apos;s inventory for in-store prices and whether an item is in stock right now.
+          </p>
+        </div>
+        <div className="bg-white/80 rounded-2xl border border-white/60 shadow-sm p-5">
+          <BookOpen className="w-6 h-6 text-costco-blue mb-3" />
+          <h2 className="font-bold text-gray-900 mb-1">Learn the price codes</h2>
+          <p className="text-sm text-gray-600 leading-relaxed">
+            Prices ending in .00 or .88, and the asterisk on the sign, mean something too.{' '}
+            <a href="/costco-price-codes/" className="font-semibold text-costco-blue hover:underline">
+              Read the price tag guide &rarr;
+            </a>
+          </p>
+        </div>
+      </section>
     </div>
   );
 }
