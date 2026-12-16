@@ -16,6 +16,29 @@ declare global {
   }
 }
 
+// The width the slot will have once shown: one grid column if its parent is a grid.
+function slotWidth(el: HTMLElement) {
+  const parent = el.parentElement;
+  if (!parent) return 300;
+  const firstColumn = parseFloat(getComputedStyle(parent).gridTemplateColumns); // "278px 278px ..." -> 278
+  return firstColumn > 0 ? firstColumn : parent.clientWidth;
+}
+
+// Real ads render in a frame served from Google's ad domains.
+const GOOGLE_AD_FRAME = /^https:\/\/([\w-]+\.)*(doubleclick\.net|googlesyndication\.com)\//;
+const MIN_AD_HEIGHT_PX = 50;
+
+// Ad blockers such as uBlock Origin and Ghostery replace adsbygoogle.js with a fake that marks
+// every slot data-ad-status="filled" around an empty frame, so "filled" alone can't be trusted.
+function readAdStatus(ins: HTMLElement): 'filled' | 'unfilled' | 'fake' | 'waiting' {
+  const status = ins.getAttribute('data-ad-status');
+  if (status === 'unfilled') return 'unfilled';
+  if (status !== 'filled') return 'waiting';
+  const googleFrames = [...ins.querySelectorAll('iframe')].filter((f) => GOOGLE_AD_FRAME.test(f.src));
+  if (googleFrames.length === 0) return 'fake';
+  return googleFrames.some((f) => f.offsetHeight >= MIN_AD_HEIGHT_PX) ? 'filled' : 'waiting';
+}
+
 // index.html already includes the script for the production site; this only
 // covers builds whose index.html doesn't (e.g. a fork with its own publisher ID).
 function loadAdSenseScript(client: string) {
@@ -35,22 +58,27 @@ interface AdSlotProps {
   className?: string;
 }
 
-// pending: waiting on Google, laid out but invisible (Google needs the slot's width to pick an ad)
-// filled:  Google served an ad, so show it
-// gone:    no ad (unfilled, ad blocker, or no answer), so remove the slot entirely
+// pending: waiting on Google. Invisible and out of the layout, so no blank tile shows,
+//          but sized like a grid column because Google needs the slot's width to pick an ad.
+// filled:  Google served an ad, so move it into the layout and show it.
+// gone:    no real ad (unfilled, ad blocker, fake fill, or no answer), so remove the slot entirely.
 type AdState = 'pending' | 'filled' | 'gone';
 
 export default function AdSlot({ slot, format = 'auto', fullWidthResponsive = false, className = '' }: AdSlotProps) {
+  const boxRef = useRef<HTMLDivElement>(null);
   const insRef = useRef<HTMLModElement>(null);
   // StrictMode runs effects twice in dev; a second push for the same <ins> throws.
   const pushedRef = useRef(false);
   const [state, setState] = useState<AdState>('pending');
 
   useEffect(() => {
+    const box = boxRef.current;
     const ins = insRef.current;
-    if (!AD_CLIENT || !slot || !ins) return;
+    if (!AD_CLIENT || !slot || !box || !ins) return;
 
     if (!pushedRef.current) {
+      // Set before the push: if Google's script is already loaded it measures the slot right away.
+      box.style.width = `${slotWidth(box)}px`;
       loadAdSenseScript(AD_CLIENT);
       try {
         (window.adsbygoogle = window.adsbygoogle || ([] as object[])).push({});
@@ -60,13 +88,20 @@ export default function AdSlot({ slot, format = 'auto', fullWidthResponsive = fa
       }
     }
 
-    // Google marks the <ins> with data-ad-status="filled" or "unfilled" once it decides.
-    const observer = new MutationObserver(() => {
-      const status = ins.getAttribute('data-ad-status');
-      if (status === 'filled') setState('filled');
-      else if (status === 'unfilled') setState('gone');
-    });
-    observer.observe(ins, { attributes: true, attributeFilter: ['data-ad-status'] });
+    // Re-check whenever the slot or anything inside it changes (status, frames, size).
+    const check = () => {
+      const status = readAdStatus(ins);
+      if (status === 'filled') {
+        box.style.width = ''; // in the layout now, so the grid sets its width
+        setState('filled');
+      } else if (status === 'unfilled' || status === 'fake') {
+        setState('gone');
+      }
+    };
+    const observer = new MutationObserver(check);
+    observer.observe(ins, { attributes: true, childList: true, subtree: true });
+    const resizeObserver = new ResizeObserver(check);
+    resizeObserver.observe(ins);
 
     const giveUpIfPending = () => setState((s) => (s === 'pending' ? 'gone' : s));
     const scriptTimer = setTimeout(() => {
@@ -76,6 +111,7 @@ export default function AdSlot({ slot, format = 'auto', fullWidthResponsive = fa
 
     return () => {
       observer.disconnect();
+      resizeObserver.disconnect();
       clearTimeout(scriptTimer);
       clearTimeout(fillTimer);
     };
@@ -99,7 +135,10 @@ export default function AdSlot({ slot, format = 'auto', fullWidthResponsive = fa
   if (state === 'gone') return null;
 
   return (
-    <div className={`ad-container flex flex-col ${state === 'pending' ? 'invisible' : ''} ${className}`}>
+    <div
+      ref={boxRef}
+      className={`ad-container flex flex-col ${state === 'pending' ? 'absolute invisible pointer-events-none' : ''} ${className}`}
+    >
       {/* AdSense only allows "Advertisement" or "Sponsored Links" as a label. */}
       <span className="text-[10px] text-gray-400 uppercase tracking-wider mb-1">Advertisement</span>
       <ins
