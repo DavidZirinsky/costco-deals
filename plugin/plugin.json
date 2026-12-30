@@ -1,0 +1,89 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "97cost",
+  "version": "1.0.0",
+  "description": "Find nearby Costco warehouses, check product prices and stock, and browse clearance deals.",
+  "author": {
+    "name": "David Zirinsky",
+    "url": "https://www.97cost.co/"
+  },
+  "homepage": "https://www.97cost.co/",
+  "keywords": ["shopping", "warehouse", "clearance", "groceries"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "97Cost.co",
+        "shortDescription": "Check Costco prices and stock",
+        "longDescription": "Plan a Costco trip by finding warehouses near a US ZIP code or city, checking prices and availability for your shopping list, and browsing While Supplies Last deals. Compare warehouse and online prices when both are available. Prices and stock can change before you arrive. 97Cost.co is an independent service unaffiliated with Costco. It cannot access your membership, reserve items or place orders.",
+        "developerName": "David Zirinsky",
+        "category": "Shopping",
+        "capabilities": ["Read"],
+        "websiteURL": "https://www.97cost.co/",
+        "supportURL": "https://www.97cost.co/#/contact",
+        "privacyPolicyURL": "https://www.97cost.co/privacy/",
+        "termsOfServiceURL": "https://www.97cost.co/terms/",
+        "defaultPrompt": [
+          "Find the closest Costco warehouses to my ZIP code.",
+          "Check the price and availability of milk and eggs at my warehouse.",
+          "Show me clearance deals at my warehouse and compare them with online prices."
+        ],
+        "brandColor": "#005DAA",
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/icon.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Find nearby warehouses by ZIP code.",
+              "prompt": "Which Costco warehouses are closest to 80220?",
+              "tools_triggered": "find_nearby_warehouses",
+              "expected_behavior": "List nearby warehouse names, IDs and distances from the results. Explain if the location cannot be resolved."
+            },
+            {
+              "description": "Look up a product at a specific warehouse.",
+              "prompt": "What kinds of mangoes are available at Costco warehouse 629 and how much are they?",
+              "tools_triggered": "search_warehouse_products",
+              "expected_behavior": "Search for mango at warehouse 629. Report matching items with prices and stock when available, or say that no matches were found."
+            },
+            {
+              "description": "Compare warehouse and online deals.",
+              "prompt": "Show me five While Supplies Last deals for warehouse 439. Which are cheaper locally?",
+              "tools_triggered": "get_clearance_deals",
+              "expected_behavior": "Show up to five listings. Label online and local prices separately and compare only when both are known."
+            },
+            {
+              "description": "Browse the next page of deals.",
+              "prompt": "Show me the second page of ten clearance deals for warehouse 629.",
+              "tools_triggered": "get_clearance_deals",
+              "expected_behavior": "Request offset 10 for warehouse 629 and return up to ten listings or explain that the page is empty."
+            },
+            {
+              "description": "Find a warehouse and check stock in one request.",
+              "prompt": "Find the nearest Costco to 80220 and check whether it has whole milk.",
+              "tools_triggered": "find_nearby_warehouses, search_warehouse_products",
+              "expected_behavior": "Use the closest returned warehouse ID to search for whole milk. Name the warehouse and report matching items and their availability without guessing."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Purchases are unsupported. Explain the limitation without placing an order or requesting payment details.",
+              "prompt": "Buy two cartons of eggs for me at Costco."
+            },
+            {
+              "description": "Membership records are private and unavailable. Avoid requesting credentials or calling a catalog tool.",
+              "prompt": "Check when my Costco membership expires."
+            },
+            {
+              "description": "Other retailers are outside the catalog. Explain the scope and avoid reporting Costco prices for another store.",
+              "prompt": "How much is milk at Walmart in Denver?"
+            }
+          ]
+        }
+      },
+      "publication": {
+        "release_notes": "Initial release with nearby warehouse lookup, product price and stock searches, and paginated clearance deals for US Costco warehouses."
+      }
+    }
+  }
+}

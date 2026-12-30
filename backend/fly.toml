@@ -6,6 +6,7 @@ primary_region = "iad"
 
 [env]
   PORT = "8080"
+  MCP_PUBLIC_HOST = "97costco.fly.dev"
 
 [http_service]
   internal_port = 8080

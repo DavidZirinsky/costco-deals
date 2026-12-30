@@ -31,3 +31,6 @@ next-env.d.ts
 
 # Python
 __pycache__/
+
+# mcp artifacts
+97cost.zip
