@@ -3,6 +3,8 @@ from unittest.mock import MagicMock, patch
 from src.app import (
     find_nearby_warehouses,
     get_clearance_deals,
+    get_gas_prices,
+    get_warehouse_specials,
     search_warehouse_products,
 )
 
@@ -106,3 +108,52 @@ def test_find_nearby_warehouses(mock_get: MagicMock):
         "longitude": -104.91,
         "limit": 10,
     }
+
+
+@patch("requests.get")
+def test_get_warehouse_specials(mock_get: MagicMock):
+    shrimp = {
+        "title": "App - Item 12019, 32029, 15793 - Shrimp",
+        "image_alt_text": "Tiger Shrimp",
+        "product_link": [],
+        "text_content": [
+            {"prices_and_percentages": {"value": ["10"], "has_off": True}},
+            {"markdown_text": {"markdown_text": "Valid 12/26/26 - 12/31/26."}},
+        ],
+    }
+    mock_get.return_value.status_code = 200
+    mock_get.return_value.json.return_value = {
+        "entry": {
+            "ad_content": [{}, {"ad_builder_block": {"ad_builder_ref": [shrimp]}}]
+        }
+    }
+
+    result = get_warehouse_specials()
+
+    (item,) = result["items"]
+    assert item["title"] == "Tiger Shrimp"
+    assert item["itemNumbers"] == ["12019", "32029", "15793"]
+    assert item["discount"] == "10"
+    assert item["price"] is None
+    assert item["details"] == ["Valid 12/26/26 - 12/31/26."]
+
+
+@patch("requests.get")
+def test_get_gas_prices(mock_get: MagicMock):
+    prices = {"regular": "2.499", "premium": "3.089", "diesel": "3.190"}
+    mock_get.return_value.json.return_value = {
+        "439": {"regular": "2.599"},
+        "629": prices,
+    }
+
+    result = get_gas_prices(warehouse="629")
+
+    assert result == {"warehouse": "629", "prices": prices}
+    assert mock_get.call_args.kwargs["params"] == {"warehouseid": "629"}
+
+
+@patch("requests.get")
+def test_get_gas_prices_unreported(mock_get: MagicMock):
+    mock_get.return_value.json.return_value = {"439": {"regular": "2.599"}}
+
+    assert get_gas_prices(warehouse="629") == {"warehouse": "629", "prices": {}}
