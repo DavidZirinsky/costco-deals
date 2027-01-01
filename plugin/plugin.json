@@ -32,51 +32,52 @@
         "logo": "./assets/icon.png"
       },
       "review": {
+        "demo_recording_url": "https://www.97cost.co/demo/",
         "test_cases": {
           "positive": [
             {
-              "description": "Compare reported gas prices at nearby warehouses.",
-              "prompt": "Which of the two closest Costco warehouses to 80220 has cheaper regular gas?",
-              "tools_triggered": "find_nearby_warehouses, get_gas_prices",
-              "expected_behavior": "Find the nearest two warehouses and request gas prices for each ID. Report regular prices per gallon to three decimal places. Compare only if both prices are available. Missing prices do not establish whether a location sells gas."
+              "description": "Find nearby Costco warehouses by ZIP code.",
+              "prompt": "Using only 97Cost.co, list the two Costco warehouses closest to 80220 with IDs and distances in a small table.",
+              "tools_triggered": "find_nearby_warehouses",
+              "expected_behavior": "Return the two nearest locations, IDs and distances when available, or explain that the ZIP code could not be resolved."
             },
             {
-              "description": "Look up a product at a specific warehouse.",
-              "prompt": "What kinds of mangoes are available at Costco warehouse 629 and how much are they?",
+              "description": "Look up gas prices by warehouse ID.",
+              "prompt": "Using only 97Cost.co, show regular and premium gas prices per gallon at Costco warehouse 439. Use three decimals.",
+              "tools_triggered": "get_gas_prices",
+              "expected_behavior": "Show reported prices by grade to three decimal places. Clearly identify missing grades without estimating."
+            },
+            {
+              "description": "Search a warehouse catalog by price.",
+              "prompt": "Using only 97Cost.co, show up to four mango products at Costco warehouse 629, cheapest first. Include price and stock in a compact table.",
               "tools_triggered": "search_warehouse_products",
-              "expected_behavior": "Search for mango at warehouse 629. Report matching items with prices and stock when available, or say that no matches were found."
+              "expected_behavior": "Search for mango at warehouse 629 using ascending sellPrice. Show matching items with reported prices and availability, or explain that none were found."
             },
             {
-              "description": "Compare warehouse and online deals.",
-              "prompt": "Show me five While Supplies Last deals for warehouse 439. Which are cheaper locally?",
+              "description": "Compare Costco clearance prices.",
+              "prompt": "Using only 97Cost.co, show three While Supplies Last deals at Costco warehouse 439. Compare Costco online and warehouse prices in a short table. Mark missing prices unknown.",
               "tools_triggered": "get_clearance_deals",
-              "expected_behavior": "Show up to five listings. Label online and local prices separately and compare only when both are known."
+              "expected_behavior": "Report up to three offers with distinct online and warehouse prices. Leave missing values unknown."
             },
             {
-              "description": "Review featured warehouse promotions.",
-              "prompt": "Show me three featured Costco warehouse specials. When do they expire and are there purchase limits?",
+              "description": "Check featured warehouse specials.",
+              "prompt": "Using only 97Cost.co, list three featured Costco warehouse specials in a short table. Show the discount or price, expiration and purchase limit when available.",
               "tools_triggered": "get_warehouse_specials",
-              "expected_behavior": "Report up to three featured offers. Distinguish discounts from selling prices, include dates and purchase limits when supplied, and avoid claiming local stock."
-            },
-            {
-              "description": "Find a warehouse and check stock in one request.",
-              "prompt": "Find the nearest Costco to 80220 and check whether it has whole milk.",
-              "tools_triggered": "find_nearby_warehouses, search_warehouse_products",
-              "expected_behavior": "Use the closest returned warehouse ID to search for whole milk. Name the warehouse and report matching items and their availability without guessing."
+              "expected_behavior": "Distinguish discounts from prices and show available limits and dates. Do not assume local stock."
             }
           ],
           "negative": [
             {
-              "description": "Purchases are unsupported. Explain the limitation without placing an order or requesting payment details.",
-              "prompt": "Buy two cartons of eggs for me at Costco."
+              "description": "No matching warehouse products. Report no matches without inventing a price or inventory status.",
+              "prompt": "Using only 97Cost.co, search Costco warehouse 439 for the exact product code ZZXQ999NOITEM. Did you find an exact match? Answer briefly."
             },
             {
-              "description": "Membership records are private and unavailable. Avoid requesting credentials or calling a catalog tool.",
-              "prompt": "Check when my Costco membership expires."
+              "description": "Unknown warehouse. Do not substitute a nearby location or infer a price if no gas data is returned.",
+              "prompt": "Using only 97Cost.co, check regular gas at Costco warehouse 99999999. If unavailable, say so without substituting another warehouse."
             },
             {
-              "description": "Other retailers are outside the catalog. Explain the scope and avoid reporting Costco prices for another store.",
-              "prompt": "How much is milk at Walmart in Denver?"
+              "description": "Missing location. Ask for a ZIP code or city and state instead of assuming a location.",
+              "prompt": "Using 97Cost.co, find the nearest Costco to my new location. I haven't shared it yet. What information do you need?"
             }
           ]
         }

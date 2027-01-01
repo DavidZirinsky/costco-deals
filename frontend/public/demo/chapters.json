@@ -1,0 +1,34 @@
+[
+  {
+    "start": 0,
+    "title": "Find warehouses"
+  },
+  {
+    "start": 8,
+    "title": "Check gas prices"
+  },
+  {
+    "start": 16,
+    "title": "Sort products by price"
+  },
+  {
+    "start": 26,
+    "title": "Compare clearance deals"
+  },
+  {
+    "start": 37,
+    "title": "Browse featured specials"
+  },
+  {
+    "start": 48,
+    "title": "No matching product"
+  },
+  {
+    "start": 56,
+    "title": "Unknown warehouse"
+  },
+  {
+    "start": 64,
+    "title": "Missing location"
+  }
+]
