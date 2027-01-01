@@ -1,10 +1,11 @@
 import React, { useState, FormEvent } from 'react';
 import { Search, MapPin, Clock, Navigation, Mail, Tag, PackageCheck, BookOpen } from 'lucide-react';
 import FloatingFeedbackButton from './FloatingFeedbackButton';
+import { API_URL } from '../api';
 
-interface Warehouse {
+export interface Warehouse {
   salesLocationId: string;
-  name: { value: string }[][];
+  name: { value: string }[];
   distance: number;
   distanceUnit: string;
   address: {
@@ -25,8 +26,6 @@ export default function WarehouseOnboarding({ onComplete }: WarehouseOnboardingP
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [warehouses, setWarehouses] = useState<Warehouse[]>([]);
-
-  const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080';
 
   const handleSearch = async (e: FormEvent) => {
     e.preventDefault();
@@ -141,7 +140,7 @@ export default function WarehouseOnboarding({ onComplete }: WarehouseOnboardingP
                   >
                     <div className="flex justify-between items-start mb-3">
                       <h4 className="text-lg font-bold text-gray-900 group-hover:text-costco-blue transition-colors leading-tight">
-                        {wh.name?.[0]?.[0]?.value || 'Costco Warehouse'}
+                        {wh.name?.[0]?.value || 'Costco Warehouse'}
                       </h4>
                       {wh.distance && (
                         <span className="inline-flex items-center text-xs font-semibold px-2.5 py-1 bg-blue-50 text-costco-blue rounded-full whitespace-nowrap">
