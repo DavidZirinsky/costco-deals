@@ -1,5 +1,6 @@
 import logging
 import os
+import re
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 from enum import Enum
@@ -77,6 +78,113 @@ def status():
     return {"status": "ok", "service": "costco-deals"}
 
 
+@app.get("/gas")
+def gas_prices(warehouse: str = Query(..., description="warehouse id")):
+    return warehouse_gas_prices(warehouse)
+
+
+@mcp.tool(annotations=CATALOG_ANNOTATIONS)
+def get_gas_prices(warehouse: str) -> dict[str, Any]:
+    """Get reported fuel prices per gallon by Costco warehouse ID."""
+    prices = warehouse_gas_prices(warehouse)
+    return {"warehouse": warehouse, "prices": prices.get(warehouse) or {}}
+
+
+def warehouse_gas_prices(warehouse: str) -> dict[str, Any]:
+    try:
+        response = requests.get(
+            "https://www.costco.com/AjaxGetGasPricesService",
+            params={"warehouseid": warehouse},
+            timeout=15,
+        )
+        response.raise_for_status()
+        prices = response.json()
+    except requests.HTTPError:
+        raise HTTPException(
+            status_code=response.status_code, detail="Gas prices unavailable"
+        )
+    return prices
+
+
+@app.get("/specials")
+def specials():
+    return warehouse_specials()
+
+
+@mcp.tool(annotations=CATALOG_ANNOTATIONS)
+def get_warehouse_specials() -> dict[str, Any]:
+    """Get featured warehouse specials, including prices, discounts, limits and dates."""
+    return warehouse_specials()
+
+
+def warehouse_specials() -> dict[str, Any]:
+    url = "https://azure-na-cdn.contentstack.com/v3/content_types/ad_set_costco/entries/bltf8e975966ea8d14b?environment=live&include_fallback=true&include_all_depth=5&include_all=true&locale=en-us"
+
+    headers = {
+        "api_key": os.environ.get("AZURE_API_KEY"),
+        "access_token": os.environ.get("AZURE_ACCESS_TOKEN"),
+    }
+    try:
+        response = requests.get(url, headers=headers, timeout=15)
+        if response.status_code >= 400:
+            raise HTTPException(
+                status_code=response.status_code,
+                detail="Warehouse specials unavailable",
+            )
+        return parse_specials(response.json())
+    except (requests.RequestException, ValueError, KeyError, TypeError, AttributeError):
+        raise HTTPException(
+            status_code=502, detail="Invalid warehouse specials response"
+        )
+
+
+def parse_specials(payload: dict[str, Any]) -> dict[str, Any]:
+    entry = payload["entry"]
+    items = []
+    for card in entry["ad_content"]:
+        block = card.get("ad_builder_block") or {}
+        for ad in block.get("ad_builder_ref") or []:
+            link = ad.get("costco_url") or {}
+            images = ad.get("image") or []
+            pricing = {}
+            notes = []
+            for part in ad.get("text_content") or []:
+                if part.get("prices_and_percentages"):
+                    pricing = part["prices_and_percentages"]
+                note = (part.get("markdown_text") or {}).get("markdown_text")
+                if note:
+                    notes.append(note.strip())
+
+            values = pricing.get("value") or []
+            amount = values[0] if values else None
+            numbers = [
+                str(p["itemNumber"])
+                for p in ad.get("product_link") or []
+                if p.get("itemNumber")
+            ]
+            # Some coupons only mention item numbers in the campaign title.
+            if not numbers:
+                match = re.search(
+                    r"\bItems?\s+(\d+(?:\s*,\s*\d+)*)", ad.get("title") or ""
+                )
+                if match:
+                    numbers = re.findall(r"\d+", match.group(1))
+
+            items.append(
+                {
+                    "title": link.get("title") or ad.get("image_alt_text"),
+                    "itemNumbers": numbers,
+                    "price": amount if pricing.get("has_off") is False else None,
+                    "discount": amount if pricing.get("has_off") is True else None,
+                    "priceNote": pricing.get("append_text") or None,
+                    "details": notes,
+                    "image": images[0].get("url") if images else None,
+                    "url": link.get("url") or None,
+                }
+            )
+    return {"title": entry.get("title"), "items": items}
+
+
 @app.get("/search")
 def search(
     keyword: str = Query(..., description="keyword for your search"),
@@ -142,7 +250,11 @@ def search_items(
         "Connection": "Keep-Alive",
     }
 
-    return requests.post(url, headers=headers, json=payload, timeout=15)
+    return requests.post(
+        url,
+        headers=headers,
+        json=payload,
+    )
 
 
 @app.get("/costco")
@@ -156,8 +268,6 @@ def summarize(
 @mcp.tool(annotations=CATALOG_ANNOTATIONS)
 def get_clearance_deals(warehouse: str, offset: int = 0) -> dict[str, Any]:
     """Browse While Supplies Last deals by warehouse ID, 10 at a time starting at offset."""
-    if offset < 0:
-        raise ValueError("Offset must be nonnegative")
     response = clearance_items(warehouse, offset=offset, page_size=10)
     response.raise_for_status()
     results = (response.json().get("searchResult") or {}).get("results") or []
@@ -258,7 +368,11 @@ def clearance_items(
         "Connection": "Keep-Alive",
     }
 
-    return requests.post(url, headers=headers, json=payload, timeout=15)
+    return requests.post(
+        url,
+        headers=headers,
+        json=payload,
+    )
 
 
 @app.get("/warehouses")
@@ -307,7 +421,9 @@ def find_warehouses(location: str) -> dict[str, Any]:
 
     try:
         bing_res = requests.get(
-            bing_url, params=bing_params, headers=headers, timeout=15
+            bing_url,
+            params=bing_params,
+            headers=headers,
         )
         bing_res.raise_for_status()
         bing_data = bing_res.json()
@@ -319,9 +435,7 @@ def find_warehouses(location: str) -> dict[str, Any]:
         lat, lon = resources[0]["point"]["coordinates"]
     except Exception as e:
         logging.error("Geolocation service error: %s", type(e).__name__)
-        raise HTTPException(
-            status_code=500, detail="Geolocation service error"
-        ) from None
+        raise HTTPException(status_code=500, detail="Geolocation service error")
 
     costco_url = (
         "https://ecom-api.costco.com/core/warehouse-locator/v1/salesLocations.json"
@@ -335,13 +449,15 @@ def find_warehouses(location: str) -> dict[str, Any]:
 
     try:
         costco_res = requests.get(
-            costco_url, headers=costco_headers, params=costco_params, timeout=15
+            costco_url,
+            headers=costco_headers,
+            params=costco_params,
         )
         costco_res.raise_for_status()
         return costco_res.json()
     except Exception as e:
         logging.error("Costco API error: %s", type(e).__name__)
-        raise HTTPException(status_code=500, detail="Costco API error") from None
+        raise HTTPException(status_code=500, detail="Costco API error")
 
 
 public_host = os.getenv("MCP_PUBLIC_HOST")

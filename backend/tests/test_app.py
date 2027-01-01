@@ -832,3 +832,67 @@ def test_warehouse_endpoint(mock_get: MagicMock, client: TestClient):
 
     assert response.status_code == 200
     assert response.json() == costco_response
+
+
+@patch("requests.get")
+def test_specials_endpoint(mock_get: MagicMock, client: TestClient):
+    coffee = {
+        "costco_url": {
+            "title": "Colombian Coffee",
+            "url": "https://www.costco.com/coffee",
+        },
+        "image": [{"url": "coffee.avif"}],
+        "product_link": [{"itemNumber": 17767}],
+        "text_content": [
+            {"markdown_text": {"markdown_text": "Limit 5. Valid through 1/3/27. "}},
+            {
+                "prices_and_percentages": {
+                    "value": ["15.99"],
+                    "has_off": False,
+                    "append_text": "After $4 OFF",
+                }
+            },
+        ],
+    }
+    mock_get.return_value.status_code = 200
+    mock_get.return_value.json.return_value = {
+        "entry": {
+            "title": "Featured",
+            "ad_content": [{"ad_builder_block": {"ad_builder_ref": [coffee]}}],
+        }
+    }
+
+    response = client.get("/specials")
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "title": "Featured",
+        "items": [
+            {
+                "title": "Colombian Coffee",
+                "itemNumbers": ["17767"],
+                "price": "15.99",
+                "discount": None,
+                "priceNote": "After $4 OFF",
+                "details": ["Limit 5. Valid through 1/3/27."],
+                "image": "coffee.avif",
+                "url": "https://www.costco.com/coffee",
+            }
+        ],
+    }
+
+
+@patch("requests.get")
+def test_gas_endpoint(mock_get: MagicMock, client: TestClient):
+    prices = {"629": {"regular": "2.499", "premium": "3.089"}}
+    mock_get.return_value.json.return_value = prices
+
+    response = client.get("/gas?warehouse=629")
+
+    assert response.status_code == 200
+    assert response.json() == prices
+    mock_get.assert_called_once_with(
+        "https://www.costco.com/AjaxGetGasPricesService",
+        params={"warehouseid": "629"},
+        timeout=15,
+    )

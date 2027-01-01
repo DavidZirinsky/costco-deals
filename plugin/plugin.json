@@ -1,20 +1,20 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "97cost",
-  "version": "1.0.0",
-  "description": "Find nearby Costco warehouses, check product prices and stock, and browse clearance deals.",
+  "version": "1.1.0",
+  "description": "Find nearby Costco warehouses, check gas and product prices, look up stock, and browse featured specials and clearance deals.",
   "author": {
     "name": "David Zirinsky",
     "url": "https://www.97cost.co/"
   },
   "homepage": "https://www.97cost.co/",
-  "keywords": ["shopping", "warehouse", "clearance", "groceries"],
+  "keywords": ["shopping", "warehouse", "clearance", "groceries", "gas prices", "specials"],
   "extensions": {
     "com.openai": {
       "interface": {
         "displayName": "97Cost.co",
-        "shortDescription": "Check Costco prices and stock",
-        "longDescription": "Plan a Costco trip by finding warehouses near a US ZIP code or city, checking prices and availability for your shopping list, and browsing While Supplies Last deals. Compare warehouse and online prices when both are available. Prices and stock can change before you arrive. 97Cost.co is an independent service unaffiliated with Costco. It cannot access your membership, reserve items or place orders.",
+        "shortDescription": "Costco prices, deals and gas",
+        "longDescription": "Plan a Costco trip around your shopping list and fuel needs. Find warehouses near a US ZIP code or city, compare reported gas prices by grade, and check local product prices and stock. Browse featured specials with dates and purchase limits when available, or compare While Supplies Last deals online and in the warehouse. Featured offers may vary by location. Prices and stock can change before you arrive. 97Cost.co is an independent service unaffiliated with Costco. It cannot access your membership, reserve items or place orders.",
         "developerName": "David Zirinsky",
         "category": "Shopping",
         "capabilities": ["Read"],
@@ -23,9 +23,9 @@
         "privacyPolicyURL": "https://www.97cost.co/privacy/",
         "termsOfServiceURL": "https://www.97cost.co/terms/",
         "defaultPrompt": [
-          "Find the closest Costco warehouses to my ZIP code.",
+          "Compare regular gas prices at the two Costco warehouses closest to my ZIP code.",
           "Check the price and availability of milk and eggs at my warehouse.",
-          "Show me clearance deals at my warehouse and compare them with online prices."
+          "Show me featured warehouse specials and clearance deals for my next Costco trip."
         ],
         "brandColor": "#005DAA",
         "composerIcon": "./assets/icon.png",
@@ -35,10 +35,10 @@
         "test_cases": {
           "positive": [
             {
-              "description": "Find nearby warehouses by ZIP code.",
-              "prompt": "Which Costco warehouses are closest to 80220?",
-              "tools_triggered": "find_nearby_warehouses",
-              "expected_behavior": "List nearby warehouse names, IDs and distances from the results. Explain if the location cannot be resolved."
+              "description": "Compare reported gas prices at nearby warehouses.",
+              "prompt": "Which of the two closest Costco warehouses to 80220 has cheaper regular gas?",
+              "tools_triggered": "find_nearby_warehouses, get_gas_prices",
+              "expected_behavior": "Find the nearest two warehouses and request gas prices for each ID. Report regular prices per gallon to three decimal places. Compare only if both prices are available. Missing prices do not establish whether a location sells gas."
             },
             {
               "description": "Look up a product at a specific warehouse.",
@@ -53,10 +53,10 @@
               "expected_behavior": "Show up to five listings. Label online and local prices separately and compare only when both are known."
             },
             {
-              "description": "Browse the next page of deals.",
-              "prompt": "Show me the second page of ten clearance deals for warehouse 629.",
-              "tools_triggered": "get_clearance_deals",
-              "expected_behavior": "Request offset 10 for warehouse 629 and return up to ten listings or explain that the page is empty."
+              "description": "Review featured warehouse promotions.",
+              "prompt": "Show me three featured Costco warehouse specials. When do they expire and are there purchase limits?",
+              "tools_triggered": "get_warehouse_specials",
+              "expected_behavior": "Report up to three featured offers. Distinguish discounts from selling prices, include dates and purchase limits when supplied, and avoid claiming local stock."
             },
             {
               "description": "Find a warehouse and check stock in one request.",
@@ -82,7 +82,7 @@
         }
       },
       "publication": {
-        "release_notes": "Initial release with nearby warehouse lookup, product price and stock searches, and paginated clearance deals for US Costco warehouses."
+        "release_notes": "Adds reported gas prices by warehouse and fuel grade, plus featured warehouse specials with discounts, dates and purchase limits when available."
       }
     }
   }

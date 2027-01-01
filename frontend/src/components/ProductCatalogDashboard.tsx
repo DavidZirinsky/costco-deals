@@ -2,6 +2,7 @@ import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react'
 import { transformProductData, transformSearchProductData } from '../utils/productUtils';
 import { ChevronUp, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import AdSlot from './AdSlot';
+import { ProductGrid, ProductTile } from './ProductGrid';
 
 const PAGE_SIZE = 20;
 
@@ -16,7 +17,7 @@ const showAdBefore = (index: number) =>
 interface Product {
   id: string;
   title: string;
-  brand: string;
+  brand?: string;
   itemNumber: string;
   programTypes: string[];
   price: number | null;
@@ -63,7 +64,7 @@ export default function ProductCatalogDashboard({
   // Parse and transform data using the correct transformer based on mode
   const data: Product[] = useMemo(() => {
     const transformer = mode === 'search' ? transformSearchProductData : transformProductData;
-    return (rawData || []).map(transformer);
+    return rawData.map<Product>(transformer);
   }, [rawData, mode]);
 
   // Extract unique program types for filter
@@ -250,7 +251,7 @@ export default function ProductCatalogDashboard({
           {processedData.length === 0 ? (
             <div className="p-12 text-center text-gray-500">No items found matching your criteria.</div>
           ) : viewMode === 'grid' ? (
-            <div className="p-6 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            <ProductGrid>
               {/* flatMap with index-based ad keys keeps ad tiles mounted when products re-sort */}
               {paginatedData.flatMap((item, index) => [
                 showAdBefore(index) && (
@@ -261,18 +262,13 @@ export default function ProductCatalogDashboard({
                     className="border border-gray-200 rounded-lg bg-white p-3"
                   />
                 ),
-                <div key={item.id} className="border border-gray-200 rounded-lg overflow-hidden hover:shadow-md transition-shadow bg-white flex flex-col group">
-                  <a {...(mode === 'deals' ? { href: item.uri, target: "_blank", rel: "noreferrer" } : {})} className={`block h-64 bg-gray-100 relative p-4 flex items-center justify-center overflow-hidden transition-opacity ${mode === 'deals' ? 'group-hover:opacity-90' : ''}`}>
-                    {item.image ? (
-                      <img src={item.image} alt={item.title} className="max-h-full object-contain mix-blend-multiply group-hover:scale-105 transition-transform duration-300" />
-                    ) : (
-                      <span className="text-gray-400">No Image</span>
-                    )}
-                  </a>
-                  <div className="p-4 flex flex-col flex-1">
-                    <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">{item.brand}</span>
-                    <a {...(mode === 'deals' ? { href: item.uri, target: "_blank", rel: "noreferrer" } : {})} className={`text-sm font-medium text-gray-900 line-clamp-2 mb-2 flex-1 ${mode === 'deals' ? 'hover:text-costco-blue hover:underline' : ''}`} title={item.title}>{item.title}</a>
-                    <div className="mt-auto pt-4 border-t border-gray-100 flex items-end justify-between">
+                <ProductTile
+                  key={item.id}
+                  title={item.title}
+                  image={item.image}
+                  href={mode === 'deals' ? item.uri : undefined}
+                  brand={item.brand}
+                >
                       <span className="text-xs text-gray-500 pb-1">Item #{item.itemNumber}</span>
                       <div className="flex flex-col items-end">
                         {item.price ? (
@@ -295,11 +291,9 @@ export default function ProductCatalogDashboard({
                           )
                         )}
                       </div>
-                    </div>
-                  </div>
-                </div>,
+                </ProductTile>,
               ])}
-            </div>
+            </ProductGrid>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full divide-y divide-gray-200 table-fixed">
